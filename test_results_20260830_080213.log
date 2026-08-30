@@ -1,0 +1,34 @@
+========================================
+FRAUDSENSE MODEL SWITCHING TEST REPORT
+========================================
+Date: Sun, Aug 30, 2026  8:02:13 AM
+
+
+--- TEST 1 ---
+Input: URGENT! Your bank account locked. Share OTP now to unlock!
+Expected: scam
+Status: LOGGED
+
+--- TEST 2 ---
+Input: Congratulations! You won ₹1,00,000. Click here to claim.
+Expected: scam
+Status: LOGGED
+
+--- TEST 3 ---
+Input: Hi! Are we still meeting for lunch tomorrow?
+Expected: safe
+Status: LOGGED
+
+--- TEST 4 ---
+Input: Your account verification failed. Confirm CVV now!
+Expected: scam
+Status: LOGGED
+
+--- TEST 5 ---
+Input: तुरंत अपना OTP साझ करें! आपका खाता लॉक हो गया है।
+Expected: scam
+Status: LOGGED
+
+========================================
+TEST EXECUTION COMPLETE
+Results saved to: test_results_20260830_080213.log

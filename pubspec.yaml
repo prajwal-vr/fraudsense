@@ -1,0 +1,72 @@
+name: fraudsense
+description: "On-device, offline scam-detection for UPI-era India. Text-in -> verdict-out, fully private."
+publish_to: "none"
+version: 0.1.0+1
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+  flutter: ">=3.19.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  # Cupertino icons bundled with the default scaffold.
+  cupertino_icons: ^1.0.6
+  # Runtime camera-permission requests for the camera-dependent v1 features
+  # (Req 10). The plugin is referenced only behind CameraPermissionChecker, so
+  # gating logic stays testable with a fake. This does NOT add any network
+  # dependency; the app remains offline (Req 4).
+  permission_handler: ^11.3.1
+  # On-device text extraction for the screenshot-analysis v1 feature (Req 11).
+  # ML Kit Text Recognition runs entirely on-device (no network, Req 4.4). The
+  # plugin is referenced ONLY behind the OcrEngine interface (MlKitOcrEngine),
+  # so the OCR path stays fakeable in tests without a device. Pinned to the
+  # 0.14.x line so it shares google_mlkit_commons ^0.9.0 with the QR scanner.
+  google_mlkit_text_recognition: ^0.14.0
+  # On-device barcode/QR decoding for the v1 QR payment-scan feature (Req 9.1).
+  # ML Kit Barcode Scanning runs entirely on-device (no network), preserving
+  # the offline/private guarantee (Req 4). It is referenced only behind the
+  # BarcodeScannerBackend seam in qr_decoder.dart, so the decoder policy stays
+  # fakeable in tests and the MVP text path never depends on it (Req 9.7).
+  google_mlkit_barcode_scanning: ^0.13.0
+  # Camera / gallery image capture for the v1 QR + screenshot features (Req 9,
+  # 11). image_picker launches the SYSTEM camera or gallery, which handles its
+  # own runtime permission — so capture works on the iQOO without coupling to
+  # permission_handler. The captured image is decoded / OCR'd entirely on-device
+  # (no network), preserving the offline guarantee. Pinned to the 1.1.x line.
+  image_picker: ^1.1.2
+  # NOTE (v2 stretch plugins temporarily removed from the build):
+  #   receive_sharing_intent (share-sheet, Req 14) and flutter_tts (voice
+  #   output, Req 16) were removed as build dependencies because their older
+  #   releases hardcode Java 8/11 targets that clash with the JDK-25 Android
+  #   Studio toolchain on this machine ("Inconsistent JVM Target"). Their Dart
+  #   interfaces, outcome types, controllers, and fake-based tests remain in
+  #   lib/share and lib/voice so the features can be re-enabled by re-adding the
+  #   plugin + its concrete impl once a compatible plugin release / a pinned
+  #   JDK 17 toolchain is available. The MVP core + v1 features never depended
+  #   on them, so the app is fully functional without them.
+  # Local on-device key-value store for the v2 history stretch feature (Req 15).
+  # Backs SharedPreferencesHistoryStore and writes ONLY to local app storage —
+  # no network — preserving the offline/private guarantee (Req 15.1, 15.2, 4).
+  # It is referenced solely behind the KeyValueStore seam in
+  # lib/history/key_value_store.dart, so the history logic stays fakeable in
+  # tests and the storage backend is swappable. The MVP core and v1 features
+  # never depend on it.
+  shared_preferences: ^2.2.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  # Property-based testing harness (design + tasks specify glados).
+  glados: ^1.1.6
+  # Unit/widget test lint rules.
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  # NOTE: The LLM model is NOT bundled as an app asset. Per Google's MediaPipe
+  # LLM Inference guidance the model is too large to ship in an APK, so it is
+  # provisioned onto the device separately (adb push) and loaded from device
+  # storage by GemmaClassifier. The app remains fully offline (no download at
+  # runtime). See RUN_ON_DEVICE.md. Add other (small) asset folders here if
+  # needed in future.
